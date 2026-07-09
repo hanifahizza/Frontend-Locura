@@ -1,0 +1,2287 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Locura - Sistem Absensi Digital</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/html5-qrcode"></script>
+  </head>
+  <body>
+    <!-- Sidebar Overlay -->
+    <div
+      class="sidebar-overlay"
+      id="sidebarOverlay"
+      onclick="closeSidebar()"
+    ></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">Locu<span>ř</span>a</div>
+        <div class="sidebar-school">SMAN 1 Kejayan</div>
+      </div>
+      <div class="sidebar-user">
+        <div class="user-avatar" id="sidebarAvatar">🎓</div>
+        <div class="user-name" id="sidebarName">Siswa</div>
+        <div class="user-role">Siswa</div>
+        <div class="user-class" id="sidebarClass">Kelas · NIS: —</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Menu</div>
+        <a class="nav-item active" onclick="showPage('dashboard')">
+          <span class="nav-icon">🏠</span> Dashboard
+        </a>
+        <a class="nav-item" onclick="showPage('absensi')">
+          <span class="nav-icon">📍</span> Absensi
+        </a>
+        <a class="nav-item" onclick="showPage('rekap')">
+          <span class="nav-icon">📋</span> Rekap Absensi
+        </a>
+        <a class="nav-item" onclick="showPage('izin')">
+          <span class="nav-icon">📝</span> Pengajuan Izin
+        </a>
+        <a class="nav-item" onclick="showPage('statistik')">
+          <span class="nav-icon">📊</span> Statistik Kehadiran
+        </a>
+        <div class="divider"></div>
+        <div class="nav-section-label">Lainnya</div>
+        <a class="nav-item" onclick="showPage('profil')">
+          <span class="nav-icon">👤</span> Profil Saya
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="logout-btn" onclick="doLogout()">
+          <span>🚪</span> Keluar
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" onclick="openSidebar()">☰</button>
+          <div>
+            <div class="page-title" id="pageTitle">Dashboard</div>
+            <div class="page-breadcrumb" id="pageBreadcrumb">
+              Beranda › Dashboard
+            </div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="topbar-date" id="topbarDate"></div>
+          <div class="topbar-clock" id="topbarClock">00:00:00</div>
+          <div class="notif-container" style="position: relative">
+            <button
+              class="notif-btn"
+              style="
+                position: relative;
+                background: #fff;
+                border: 1px solid rgba(73, 125, 116, 0.2);
+                border-radius: 50%;
+                width: 36px;
+                height: 36px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+              "
+              onclick="toggleNotifDropdown()"
+            >
+              🔔<span
+                class="notif-dot"
+                style="
+                  position: absolute;
+                  top: 0;
+                  right: 0;
+                  width: 8px;
+                  height: 8px;
+                  background: #e74c3c;
+                  border-radius: 50%;
+                  border: 1px solid #fff;
+                "
+              ></span>
+            </button>
+            <div
+              id="notifDropdown"
+              style="
+                display: none;
+                position: absolute;
+                right: 0;
+                top: calc(100% + 10px);
+                width: 300px;
+                background: #fff;
+                border-radius: 12px;
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+                border: 1px solid rgba(73, 125, 116, 0.12);
+                z-index: 1000;
+                overflow: hidden;
+              "
+            >
+              <div
+                style="
+                  font-weight: 600;
+                  font-size: 13px;
+                  color: var(--navy);
+                  padding: 12px 16px;
+                  border-bottom: 1px solid rgba(73, 125, 116, 0.1);
+                  background: rgba(73, 125, 116, 0.03);
+                "
+              >
+                Notifikasi Baru
+              </div>
+              <div style="max-height: 250px; overflow-y: auto">
+                <!-- Notif 1 -->
+                <div
+                  style="
+                    padding: 12px 16px;
+                    border-bottom: 1px solid rgba(73, 125, 116, 0.05);
+                    cursor: pointer;
+                    transition: background 0.2s;
+                  "
+                  onmouseover="this.style.background = 'rgba(73,125,116,0.03)'"
+                  onmouseout="this.style.background = 'none'"
+                >
+                  <div
+                    style="display: flex; gap: 10px; align-items: flex-start"
+                  >
+                    <div
+                      style="
+                        width: 8px;
+                        height: 8px;
+                        background: #e74c3c;
+                        border-radius: 50%;
+                        margin-top: 5px;
+                        flex-shrink: 0;
+                      "
+                    ></div>
+                    <div>
+                      <div
+                        style="
+                          font-size: 12px;
+                          font-weight: 600;
+                          color: var(--navy);
+                        "
+                      >
+                        Pengajuan Izin
+                      </div>
+                      <div
+                        style="
+                          font-size: 11px;
+                          color: rgba(39, 68, 93, 0.7);
+                          margin-top: 2px;
+                        "
+                      >
+                        Pengajuan izin Anda (Sakit) telah disetujui oleh Wali Kelas.
+                      </div>
+                      <div
+                        style="
+                          font-size: 10px;
+                          color: rgba(39, 68, 93, 0.4);
+                          margin-top: 4px;
+                        "
+                      >
+                        10 menit yang lalu
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Notif 2 -->
+                <div
+                  style="
+                    padding: 12px 16px;
+                    cursor: pointer;
+                    transition: background 0.2s;
+                  "
+                  onmouseover="this.style.background = 'rgba(73,125,116,0.03)'"
+                  onmouseout="this.style.background = 'none'"
+                >
+                  <div
+                    style="display: flex; gap: 10px; align-items: flex-start"
+                  >
+                    <div
+                      style="
+                        width: 8px;
+                        height: 8px;
+                        background: transparent;
+                        border-radius: 50%;
+                        margin-top: 5px;
+                        flex-shrink: 0;
+                      "
+                    ></div>
+                    <div>
+                      <div
+                        style="
+                          font-size: 12px;
+                          font-weight: 600;
+                          color: var(--navy);
+                        "
+                      >
+                        Selamat Datang
+                      </div>
+                      <div
+                        style="
+                          font-size: 11px;
+                          color: rgba(39, 68, 93, 0.7);
+                          margin-top: 2px;
+                        "
+                      >
+                        Selamat datang di Dashboard Siswa Locuřa!
+                      </div>
+                      <div
+                        style="
+                          font-size: 10px;
+                          color: rgba(39, 68, 93, 0.4);
+                          margin-top: 4px;
+                        "
+                      >
+                        1 hari yang lalu
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div
+                style="
+                  padding: 10px;
+                  text-align: center;
+                  border-top: 1 solid rgba(73, 125, 116, 0.1);
+                  background: rgba(73, 125, 116, 0.02);
+                "
+              >
+                <a href="#" style="color: var(--teal-dark); text-decoration: none; font-size: 12px; font-weight: 500;">Lihat Semua Notifikasi</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- PAGE: DASHBOARD -->
+      <div class="page-content" id="page-dashboard">
+        <!-- Stats -->
+        <div class="stats-grid">
+          <div class="stat-card s-teal">
+            <div class="stat-icon teal">✅</div>
+            <div>
+              <div class="stat-num" id="summaryHadir">0</div>
+              <div class="stat-label">Hari Hadir (Semester ini)</div>
+            </div>
+            <div class="stat-delta up">↑ 96.7%</div>
+          </div>
+          <div class="stat-card s-warn">
+            <div class="stat-icon warn">⏰</div>
+            <div>
+              <div class="stat-num" id="summaryTelat">0</div>
+              <div class="stat-label">Terlambat</div>
+            </div>
+            <div class="stat-delta down">3 kali</div>
+          </div>
+          <div class="stat-card s-danger">
+            <div class="stat-icon danger">❌</div>
+            <div>
+              <div class="stat-num" id="summaryAlpha">0</div>
+              <div class="stat-label">Alpha</div>
+            </div>
+            <div class="stat-delta down">Tanpa keterangan</div>
+          </div>
+          <div class="stat-card s-navy">
+            <div class="stat-icon navy">📝</div>
+            <div>
+              <div class="stat-num" id="summaryIzin">0</div>
+              <div class="stat-label">Izin / Sakit</div>
+            </div>
+            <div class="stat-delta up">Dengan surat</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Absensi Hari Ini -->
+          <div class="absensi-panel">
+            <div class="absensi-grid">
+              <div class="absensi-info">
+                <div class="absensi-time" id="dashTime">00:00</div>
+                <div class="absensi-date" id="dashDate">
+                  Senin, 21 April 2026
+                </div>
+                <div class="absensi-status">
+                  <div class="status-dot" id="locDot"></div>
+                  <div class="absensi-status-text" id="locText">
+                    Mendeteksi lokasi...
+                  </div>
+                </div>
+                <div class="location-info" style="margin-top: 16px">
+                  <div class="location-row">
+                    <span>📍</span>
+                    <span
+                      >Lat:
+                      <span class="location-val" id="latVal">—</span></span
+                    >
+                  </div>
+                  <div class="location-row">
+                    <span>📍</span>
+                    <span
+                      >Lng:
+                      <span class="location-val" id="lngVal">—</span></span
+                    >
+                  </div>
+                  <div class="location-row">
+                    <span>📏</span>
+                    <span
+                      >Jarak:
+                      <span class="location-val" id="distVal">—</span></span
+                    >
+                  </div>
+                </div>
+                <!-- Simulasi GPS untuk Testing Dev -->
+                <button 
+                  id="btnGpsSimulate" 
+                  onclick="toggleGpsSimulation()" 
+                  style="
+                    margin-top: 12px;
+                    width: 100%;
+                    padding: 8px;
+                    background: rgba(255, 255, 255, 0.05);
+                    border: 1px dashed rgba(113, 187, 178, 0.4);
+                    border-radius: 8px;
+                    color: rgba(239, 233, 213, 0.7);
+                    font-size: 11px;
+                    font-weight: 500;
+                    cursor: pointer;
+                    transition: all 0.2s;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 6px;
+                  "
+                >
+                  🔌 Aktifkan Simulasi GPS (Testing)
+                </button>
+              </div>
+              <div class="absensi-actions">
+                <button
+                  class="btn-checkin"
+                  id="btnCheckin"
+                  onclick="openAbsenModal('masuk')"
+                >
+                  ✅ Absen Masuk
+                </button>
+                <button
+                  class="btn-checkout"
+                  id="btnCheckout"
+                  onclick="openAbsenModal('pulang')"
+                >
+                  🏠 Absen Pulang
+                </button>
+                <div
+                  style="
+                    text-align: center;
+                    font-size: 12px;
+                    color: rgba(239, 233, 213, 0.5);
+                    margin-top: 8px;
+                  "
+                >
+                  Jam masuk: 07:00 – 07:30 | Pulang: 14:00+
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rekap 7 Hari -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">7 Hari Terakhir</div>
+                <div class="card-sub">Rekap kehadiran pekan ini</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div
+                id="weekBars"
+                style="
+                  display: flex;
+                  gap: 10px;
+                  align-items: flex-end;
+                  height: 120px;
+                  justify-content: space-around;
+                "
+              ></div>
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-around;
+                  margin-top: 8px;
+                "
+                id="weekLabels"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rekap Terbaru -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Rekap Terbaru</div>
+              <div class="card-sub">5 absensi terakhir</div>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="showPage('rekap')">
+              Lihat Semua
+            </button>
+          </div>
+          <div class="card-body" style="padding: 0">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tanggal</th>
+                    <th>Masuk</th>
+                    <th>Pulang</th>
+                    <th>Status</th>
+                    <th>Lokasi</th>
+                  </tr>
+                </thead>
+                <tbody id="rekapTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Statistik Kehadiran -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Persentase Kehadiran</div>
+          </div>
+          <div class="card-body">
+            <div class="grid-3">
+              <div>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    margin-bottom: 8px;
+                  "
+                >
+                  <span style="font-size: 13px; color: rgba(39, 68, 93, 0.7)"
+                    >7 Hari Terakhir</span
+                  >
+                  <span
+                    style="
+                      font-size: 14px;
+                      font-weight: 600;
+                      color: var(--teal-dark);
+                    "
+                    id="pct7"
+                    >0%</span
+                  >
+                </div>
+                <div class="pct-bar">
+                  <div
+                    class="pct-bar-fill high"
+                    id="bar7"
+                    style="width: 0%"
+                  ></div>
+                </div>
+              </div>
+              <div>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    margin-bottom: 8px;
+                  "
+                >
+                  <span style="font-size: 13px; color: rgba(39, 68, 93, 0.7)"
+                    >1 Bulan Terakhir</span
+                  >
+                  <span
+                    style="
+                      font-size: 14px;
+                      font-weight: 600;
+                      color: var(--teal-dark);
+                    "
+                    id="pct30"
+                    >0%</span
+                  >
+                </div>
+                <div class="pct-bar">
+                  <div
+                    class="pct-bar-fill high"
+                    id="bar30"
+                    style="width: 0%"
+                  ></div>
+                </div>
+              </div>
+              <div>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    margin-bottom: 8px;
+                  "
+                >
+                  <span style="font-size: 13px; color: rgba(39, 68, 93, 0.7)"
+                    >Keseluruhan</span
+                  >
+                  <span
+                    style="
+                      font-size: 14px;
+                      font-weight: 600;
+                      color: var(--teal-dark);
+                    "
+                    id="pctAll"
+                    >0%</span
+                  >
+                </div>
+                <div class="pct-bar">
+                  <div
+                    class="pct-bar-fill high"
+                    id="barAll"
+                    style="width: 0%"
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: ABSENSI -->
+      <!-- PAGE: ABSENSI (MODIFIED with mapel dropdown + kode) -->
+      <div class="page-content" id="page-absensi" style="display: none">
+        <div class="absensi-panel" style="max-width: 740px; margin: 0 auto">
+          <div style="text-align: center; margin-bottom: 24px">
+            <div
+              style="
+                font-family: &quot;Cormorant Garamond&quot;, serif;
+                font-size: 28px;
+                color: var(--cream);
+              "
+            >
+              Absensi Mata Pelajaran
+            </div>
+            <div
+              style="
+                font-size: 13px;
+                color: rgba(239, 233, 213, 0.6);
+                margin-top: 4px;
+              "
+            >
+              GPS + Foto Selfie + Kode Guru Wajib
+            </div>
+          </div>
+
+          <!-- Mapel + Kode Input Section -->
+          <div
+            style="
+              background: rgba(255, 255, 255, 0.06);
+              border: 1px solid rgba(113, 187, 178, 0.2);
+              border-radius: 14px;
+              padding: 18px;
+              margin-bottom: 20px;
+            "
+          >
+            <div
+              style="
+                font-size: 12px;
+                color: rgba(239, 233, 213, 0.6);
+                letter-spacing: 1px;
+                text-transform: uppercase;
+                margin-bottom: 12px;
+              "
+            >
+              📚 Pilih Mata Pelajaran & Masukkan Kode
+            </div>
+            <div
+              style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px"
+            >
+              <div>
+                <div
+                  style="
+                    font-size: 11px;
+                    color: rgba(239, 233, 213, 0.5);
+                    margin-bottom: 6px;
+                    text-transform: uppercase;
+                    letter-spacing: 1px;
+                  "
+                >
+                  Mata Pelajaran
+                </div>
+                <select
+                  id="siswaMapelSelect"
+                  style="
+                    width: 100%;
+                    padding: 11px 14px;
+                    background: rgba(255, 255, 255, 0.08);
+                    border: 1px solid rgba(113, 187, 178, 0.25);
+                    border-radius: 10px;
+                    color: var(--cream);
+                    font-family: &quot;DM Sans&quot;, sans-serif;
+                    font-size: 14px;
+                    outline: none;
+                    cursor: pointer;
+                  "
+                >
+                  <option value="" style="background: #27445d">
+                    — Pilih Mapel —
+                  </option>
+                  <option value="" style="background: #27445d">
+                    Loading...
+                  </option>
+                </select>
+              </div>
+              <div>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 6px;
+                  "
+                >
+                  <div
+                    style="
+                      font-size: 11px;
+                      color: rgba(239, 233, 213, 0.5);
+                      text-transform: uppercase;
+                      letter-spacing: 1px;
+                    "
+                  >
+                    Kode Absen (Scan / Ketik)
+                  </div>
+                  <button
+                    class="btn btn-sm"
+                    onclick="toggleScanner()"
+                    style="
+                      padding: 4px 8px;
+                      background: var(--teal-dark);
+                      font-size: 10px;
+                    "
+                  >
+                    📷 Scan Barcode
+                  </button>
+                </div>
+                <div
+                  id="reader"
+                  style="
+                    width: 100%;
+                    background: rgba(0, 0, 0, 0.2);
+                    border-radius: 10px;
+                    margin-bottom: 10px;
+                    display: none;
+                    overflow: hidden;
+                    border: 1px solid var(--teal-light);
+                  "
+                ></div>
+                <input
+                  type="text"
+                  id="kodeGuru"
+                  maxlength="6"
+                  placeholder="HASIL SCAN / KETIK"
+                  style="
+                    width: 100%;
+                    padding: 11px 14px;
+                    background: rgba(255, 255, 255, 0.08);
+                    border: 1px solid rgba(113, 187, 178, 0.25);
+                    border-radius: 10px;
+                    color: var(--cream);
+                    font-family: &quot;Space Mono&quot;, monospace;
+                    font-size: 16px;
+                    letter-spacing: 4px;
+                    text-transform: uppercase;
+                    outline: none;
+                  "
+                  oninput="this.value = this.value.toUpperCase()"
+                />
+              </div>
+            </div>
+            <div
+              id="kodeValidasi"
+              style="
+                margin-top: 10px;
+                font-size: 12px;
+                color: rgba(239, 233, 213, 0.4);
+                display: none;
+              "
+            ></div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px">
+            <div>
+              <div class="absensi-time" id="absTime">00:00:00</div>
+              <div class="absensi-date" id="absDate">—</div>
+              <div class="absensi-status" style="margin-top: 16px">
+                <div class="status-dot" id="absLocDot"></div>
+                <div class="absensi-status-text" id="absLocText">
+                  Mendeteksi lokasi...
+                </div>
+              </div>
+              <div class="location-info" style="margin-top: 16px">
+                <div class="location-row">
+                  📍 Latitude: <span class="location-val" id="absLat">—</span>
+                </div>
+                <div class="location-row">
+                  📍 Longitude: <span class="location-val" id="absLng">—</span>
+                </div>
+                <div class="location-row">
+                  📏 Jarak dari Sekolah:
+                  <span class="location-val" id="absDist">—</span>
+                </div>
+                <div class="location-row">
+                  ✅ Radius Diizinkan:
+                  <span class="location-val">50 meter</span>
+                </div>
+                <!-- Simulasi GPS untuk Testing Dev -->
+                <button 
+                  id="btnAbsGpsSimulate" 
+                  onclick="toggleGpsSimulation()" 
+                  style="
+                    margin-top: 12px;
+                    width: 100%;
+                    padding: 8px;
+                    background: rgba(255, 255, 255, 0.05);
+                    border: 1px dashed rgba(113, 187, 178, 0.4);
+                    border-radius: 8px;
+                    color: rgba(239, 233, 213, 0.7);
+                    font-size: 11px;
+                    font-weight: 500;
+                    cursor: pointer;
+                    transition: all 0.2s;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 6px;
+                  "
+                >
+                  🔌 Aktifkan Simulasi GPS (Testing)
+                </button>
+              </div>
+            </div>
+            <div>
+              <div
+                style="
+                  margin-bottom: 12px;
+                  font-size: 13px;
+                  color: rgba(239, 233, 213, 0.7);
+                "
+              >
+                📷 Foto Selfie (Wajib)
+              </div>
+              <div class="camera-container" style="height: 180px">
+                <video
+                  id="cameraFeed"
+                  autoplay
+                  playsinline
+                  style="
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    border-radius: 12px;
+                  "
+                ></video>
+                <canvas
+                  id="photoCanvas"
+                  style="
+                    display: none;
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    border-radius: 12px;
+                  "
+                ></canvas>
+                <div class="camera-overlay">
+                  <div class="camera-corner tl"></div>
+                  <div class="camera-corner tr"></div>
+                  <div class="camera-corner bl"></div>
+                  <div class="camera-corner br"></div>
+                </div>
+              </div>
+              <div style="display: flex; gap: 8px; margin-top: 10px">
+                <button
+                  class="btn btn-outline btn-sm"
+                  style="
+                    flex: 1;
+                    color: rgba(239, 233, 213, 0.8);
+                    border-color: rgba(239, 233, 213, 0.3);
+                  "
+                  onclick="startCamera()"
+                >
+                  📷 Kamera
+                </button>
+                <button
+                  class="btn btn-sm"
+                  style="
+                    flex: 1;
+                    background: rgba(113, 187, 178, 0.2);
+                    color: var(--teal-light);
+                    border: 1px solid rgba(113, 187, 178, 0.3);
+                  "
+                  onclick="capturePhoto()"
+                >
+                  📸 Ambil Foto
+                </button>
+              </div>
+              <div
+                id="photoTaken"
+                style="
+                  display: none;
+                  margin-top: 8px;
+                  font-size: 12px;
+                  color: var(--teal-light);
+                  text-align: center;
+                "
+              >
+                ✅ Foto berhasil diambil
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: 24px">
+            <button
+              class="btn-checkin"
+              id="absCheckin"
+              onclick="submitAbsensiMapel()"
+              style="width: 100%; font-size: 15px; padding: 16px"
+            >
+              ✅ Absen Sekarang
+            </button>
+          </div>
+
+          <div
+            style="
+              margin-top: 16px;
+              padding: 14px;
+              background: rgba(255, 255, 255, 0.05);
+              border-radius: 10px;
+              font-size: 12px;
+              color: rgba(239, 233, 213, 0.55);
+            "
+          >
+            ℹ️ Masukkan kode 6 karakter yang diberikan guru mata pelajaran. Kode
+            berlaku 10 menit. Pastikan GPS aktif dalam radius 50 meter dari
+            sekolah.
+          </div>
+
+          <!-- Riwayat absensi mapel hari ini -->
+          <div
+            style="
+              margin-top: 20px;
+              background: rgba(255, 255, 255, 0.04);
+              border: 1px solid rgba(113, 187, 178, 0.12);
+              border-radius: 14px;
+              padding: 16px;
+            "
+          >
+            <div
+              style="
+                font-size: 12px;
+                color: rgba(239, 233, 213, 0.5);
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                margin-bottom: 12px;
+              "
+            >
+              📋 Absensi Mapel Hari Ini
+            </div>
+            <div
+              id="absenMapelList"
+              style="display: flex; flex-direction: column; gap: 8px"
+            >
+              <div
+                style="
+                  font-size: 13px;
+                  color: rgba(239, 233, 213, 0.3);
+                  text-align: center;
+                  padding: 12px;
+                "
+              >
+                Belum ada absensi mapel hari ini
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: REKAP -->
+      <div class="page-content" id="page-rekap" style="display: none">
+        <div class="card" style="margin-bottom: 20px">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Rekap Absensi Saya</div>
+              <div class="card-sub" id="rekapUserSub">Siswa · Kelas</div>
+            </div>
+            <div class="flex gap-8">
+              <input
+                type="month"
+                id="filterBulan"
+                style="
+                  border: 1px solid rgba(73, 125, 116, 0.2);
+                  border-radius: 8px;
+                  padding: 8px 12px;
+                  font-family: &quot;DM Sans&quot;, sans-serif;
+                  font-size: 13px;
+                  background: transparent;
+                  color: var(--navy);
+                "
+              />
+            </div>
+          </div>
+          <div class="card-body" style="padding: 0">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>Tanggal</th>
+                    <th>Hari</th>
+                    <th>Masuk</th>
+                    <th>Pulang</th>
+                    <th>Status</th>
+                    <th>Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody id="rekapFullTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Laporan Per Mapel (Siswa) -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Kehadiran Per Mata Pelajaran</div>
+              <div class="card-sub">
+                Rekap kehadiran saya berdasarkan mata pelajaran
+              </div>
+            </div>
+          </div>
+          <div class="card-body" style="padding: 0">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Mata Pelajaran</th>
+                    <th>Total Sesi</th>
+                    <th>Hadir</th>
+                    <th>Alpha</th>
+                    <th>Izin</th>
+                    <th>% Kehadiran</th>
+                  </tr>
+                </thead>
+                <tbody id="laporanMapelTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: STATISTIK -->
+      <div class="page-content" id="page-statistik" style="display: none">
+        <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr)">
+          <div class="stat-card s-teal">
+            <div class="stat-icon teal">📅</div>
+            <div>
+              <div class="stat-num">7</div>
+              <div class="stat-label">Hari Terakhir</div>
+            </div>
+            <div style="margin-top: 16px">
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  margin-bottom: 6px;
+                "
+              >
+                <span style="font-size: 12px; color: rgba(39, 68, 93, 0.6)"
+                  >Hadir</span
+                ><b id="stat7Hadir">0</b>
+              </div>
+              <div class="pct-bar">
+                <div
+                  class="pct-bar-fill high"
+                  id="stat7Bar"
+                  style="width: 0%"
+                ></div>
+              </div>
+              <div
+                style="
+                  font-size: 13px;
+                  color: var(--teal-dark);
+                  margin-top: 6px;
+                  font-weight: 600;
+                "
+                id="stat7Pct"
+              >
+                0%
+              </div>
+            </div>
+          </div>
+          <div class="stat-card s-navy">
+            <div class="stat-icon navy">🗓️</div>
+            <div>
+              <div class="stat-num">30</div>
+              <div class="stat-label">Hari Terakhir</div>
+            </div>
+            <div style="margin-top: 16px">
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  margin-bottom: 6px;
+                "
+              >
+                <span style="font-size: 12px; color: rgba(39, 68, 93, 0.6)"
+                  >Hadir</span
+                ><b id="stat30Hadir">0</b>
+              </div>
+              <div class="pct-bar">
+                <div
+                  class="pct-bar-fill high"
+                  id="stat30Bar"
+                  style="width: 0%"
+                ></div>
+              </div>
+              <div
+                style="
+                  font-size: 13px;
+                  color: var(--teal-dark);
+                  margin-top: 6px;
+                  font-weight: 600;
+                "
+                id="stat30Pct"
+              >
+                0%
+              </div>
+            </div>
+          </div>
+          <div class="stat-card s-light">
+            <div class="stat-icon light">📊</div>
+            <div>
+              <div class="stat-num">90</div>
+              <div class="stat-label">Hari (Semester)</div>
+            </div>
+            <div style="margin-top: 16px">
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  margin-bottom: 6px;
+                "
+              >
+                <span style="font-size: 12px; color: rgba(39, 68, 93, 0.6)"
+                  >Hadir</span
+                ><b id="statSemHadir">0</b>
+              </div>
+              <div class="pct-bar">
+                <div
+                  class="pct-bar-fill high"
+                  id="statSemBar"
+                  style="width: 0%"
+                ></div>
+              </div>
+              <div
+                style="
+                  font-size: 13px;
+                  color: var(--teal-dark);
+                  margin-top: 6px;
+                  font-weight: 600;
+                "
+                id="statSemPct"
+              >
+                0%
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Kalender Kehadiran — April 2026</div>
+          </div>
+          <div class="card-body">
+            <div class="att-calendar" id="attCalendar"></div>
+            <div
+              style="
+                display: flex;
+                gap: 20px;
+                margin-top: 20px;
+                flex-wrap: wrap;
+              "
+            >
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 6px;
+                  font-size: 12px;
+                "
+              >
+                <div
+                  style="
+                    width: 14px;
+                    height: 14px;
+                    border-radius: 4px;
+                    background: rgba(39, 174, 96, 0.15);
+                  "
+                ></div>
+                Hadir
+              </div>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 6px;
+                  font-size: 12px;
+                "
+              >
+                <div
+                  style="
+                    width: 14px;
+                    height: 14px;
+                    border-radius: 4px;
+                    background: rgba(230, 126, 34, 0.15);
+                  "
+                ></div>
+                Terlambat
+              </div>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 6px;
+                  font-size: 12px;
+                "
+              >
+                <div
+                  style="
+                    width: 14px;
+                    height: 14px;
+                    border-radius: 4px;
+                    background: rgba(192, 57, 43, 0.1);
+                  "
+                ></div>
+                Alpha
+              </div>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 6px;
+                  font-size: 12px;
+                "
+              >
+                <div
+                  style="
+                    width: 14px;
+                    height: 14px;
+                    border-radius: 4px;
+                    background: rgba(149, 165, 166, 0.15);
+                  "
+                ></div>
+                Libur
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: IZIN -->
+      <div class="page-content" id="page-izin" style="display: none">
+        <div class="card" style="max-width: 600px">
+          <div class="card-header">
+            <div class="card-title">Pengajuan Izin / Sakit</div>
+            <div class="card-sub">Isi form di bawah untuk mengajukan izin</div>
+          </div>
+          <div class="card-body">
+            <form id="formIzin" onsubmit="submitIzin(event)">
+              <div style="margin-bottom: 16px">
+                <label style="display: block; font-size: 13px; font-weight: 500; color: var(--navy); margin-bottom: 6px;">Jenis Pengajuan</label>
+                <select id="izinJenis" style="width: 100%; padding: 10px; border: 1px solid rgba(73, 125, 116, 0.2); border-radius: 8px; outline: none; font-size: 13px;" required>
+                  <option value="izin">Izin</option>
+                  <option value="sakit">Sakit</option>
+                </select>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+                <div>
+                  <label style="display: block; font-size: 13px; font-weight: 500; color: var(--navy); margin-bottom: 6px;">Tanggal Mulai</label>
+                  <input type="date" id="izinTglMulai" style="width: 100%; padding: 10px; border: 1px solid rgba(73, 125, 116, 0.2); border-radius: 8px; outline: none; font-size: 13px;" required>
+                </div>
+                <div>
+                  <label style="display: block; font-size: 13px; font-weight: 500; color: var(--navy); margin-bottom: 6px;">Tanggal Selesai</label>
+                  <input type="date" id="izinTglSelesai" style="width: 100%; padding: 10px; border: 1px solid rgba(73, 125, 116, 0.2); border-radius: 8px; outline: none; font-size: 13px;" required>
+                </div>
+              </div>
+              <div style="margin-bottom: 16px">
+                <label style="display: block; font-size: 13px; font-weight: 500; color: var(--navy); margin-bottom: 6px;">Keterangan</label>
+                <textarea id="izinKeterangan" rows="3" style="width: 100%; padding: 10px; border: 1px solid rgba(73, 125, 116, 0.2); border-radius: 8px; outline: none; font-size: 13px; resize: vertical;" placeholder="Alasan izin/sakit..." required></textarea>
+              </div>
+              <div style="margin-bottom: 20px">
+                <label style="display: block; font-size: 13px; font-weight: 500; color: var(--navy); margin-bottom: 6px;">Link Lampiran (Opsional)</label>
+                <input type="text" id="izinLampiran" style="width: 100%; padding: 10px; border: 1px solid rgba(73, 125, 116, 0.2); border-radius: 8px; outline: none; font-size: 13px;" placeholder="Link surat dokter / surat izin (Google Drive, dll)">
+              </div>
+              <button type="submit" class="btn" style="width: 100%; background: linear-gradient(135deg, var(--teal-dark), var(--navy)); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer;">Kirim Pengajuan</button>
+            </form>
+          </div>
+        </div>
+        
+        <!-- Riwayat Izin -->
+        <div class="card" style="margin-top: 20px;">
+          <div class="card-header">
+            <div class="card-title">Riwayat Pengajuan</div>
+          </div>
+          <div class="card-body" style="padding: 0;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Jenis</th>
+                  <th>Tanggal</th>
+                  <th>Keterangan</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="riwayatIzinTable">
+                <tr>
+                  <td colspan="4" style="text-align: center; padding: 16px; color: rgba(39,68,93,0.5);">Belum ada riwayat pengajuan</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: PROFIL -->
+      <div class="page-content" id="page-profil" style="display: none">
+        <div class="card" style="max-width: 500px">
+          <div class="card-header">
+            <div class="card-title">Profil Saya</div>
+          </div>
+          <div class="card-body">
+            <div style="text-align: center; margin-bottom: 24px">
+              <div style="position: relative; width: 80px; height: 80px; margin: 0 auto 12px;">
+                <div id="profileAvatar" style="width: 100%; height: 100%; border-radius: 50%; background: linear-gradient(135deg, var(--navy), var(--teal-dark)); display: flex; align-items: center; justify-content: center; font-size: 36px; overflow: hidden;">🎓</div>
+                <label for="profilePicInput" style="position: absolute; bottom: 0; right: 0; background: var(--teal-dark); color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 12px; border: 2px solid white;">📷</label>
+                <input type="file" id="profilePicInput" style="display: none" accept="image/*" onchange="uploadProfilePic(this)">
+              </div>
+
+              <div
+                style="
+                  font-family: &quot;Cormorant Garamond&quot;, serif;
+                  font-size: 24px;
+                  color: var(--navy);
+                "
+                id="profileName"
+              >
+                Siswa
+              </div>
+              <div
+                style="font-size: 13px; color: rgba(39, 68, 93, 0.5)"
+                id="profileRole"
+              >
+                Siswa · Kelas
+              </div>
+              
+              <!-- Phone Number Section -->
+              <div style="margin-top: 8px; display: flex; justify-content: center; align-items: center; gap: 4px;">
+                <span style="font-size: 12px; color: rgba(39, 68, 93, 0.6)">📞</span>
+                <input type="text" id="profilePhone" placeholder="Tambah nomor telepon" style="border: none; border-bottom: 1px dashed rgba(39, 68, 93,0.3); font-size: 12px; color: var(--navy); text-align: center; outline: none; background: transparent; padding: 2px 4px;" onblur="savePhoneNumber(this.value)">
+              </div>
+            </div>
+            <div style="display: grid; gap: 14px">
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  padding: 12px;
+                  background: rgba(73, 125, 116, 0.05);
+                  border-radius: 10px;
+                "
+              >
+                <span style="font-size: 13px; color: rgba(39, 68, 93, 0.6)"
+                  >NIS</span
+                ><span
+                  style="
+                    font-size: 13px;
+                    font-family: &quot;Space Mono&quot;, monospace;
+                  "
+                  id="profileNIS"
+                  >—</span
+                >
+              </div>
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  padding: 12px;
+                  background: rgba(73, 125, 116, 0.05);
+                  border-radius: 10px;
+                "
+              >
+                <span style="font-size: 13px; color: rgba(39, 68, 93, 0.6)"
+                  >Kelas</span
+                ><span
+                  style="font-size: 13px; font-weight: 500"
+                  id="profileClass"
+                  >—</span
+                >
+              </div>
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  padding: 12px;
+                  background: rgba(73, 125, 116, 0.05);
+                  border-radius: 10px;
+                "
+              >
+                <span style="font-size: 13px; color: rgba(39, 68, 93, 0.6)"
+                  >Wali Kelas</span
+                ><span
+                  style="font-size: 13px; font-weight: 500"
+                  id="profileWali"
+                  >—</span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      // Global Settings (will be updated from API)
+      let SCHOOL_LAT = -7.7285;
+      let SCHOOL_LNG = 112.9365;
+      let MAX_RADIUS = 50;
+
+      async function loadSettings() {
+        try {
+          const token = sessionStorage.getItem("locura_token");
+          const res = await fetch("api/settings/master.php?type=sekolah", {
+            headers: { Authorization: "Bearer " + token },
+          });
+          const result = await res.json();
+          if (result.status === "success") {
+            SCHOOL_LAT = parseFloat(result.data.sekolah_lat || SCHOOL_LAT);
+            SCHOOL_LNG = parseFloat(result.data.sekolah_lng || SCHOOL_LNG);
+            MAX_RADIUS = parseInt(result.data.radius_meter || MAX_RADIUS);
+            console.log("Settings loaded from Admin:", {
+              SCHOOL_LAT,
+              SCHOOL_LNG,
+              MAX_RADIUS,
+            });
+          }
+        } catch (e) {
+          console.error("Gagal memuat pengaturan sekolah:", e);
+        }
+      }
+
+      loadSettings();
+
+      let currentPos = null,
+        cameraStream = null,
+        photoTaken = false,
+        checkedIn = false,
+        checkedOut = false;
+      let absenMapelList = []; // { mapel, kode, waktu }
+
+      // ===== CLOCK =====
+      function updateClock() {
+        const now = new Date();
+        const t = now.toLocaleTimeString("id-ID", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+        const d = now.toLocaleDateString("id-ID", {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        });
+        document
+          .querySelectorAll("#topbarClock,#dashTime,#absTime")
+          .forEach((el) => {
+            if (el) el.textContent = el.id === "dashTime" ? t.slice(0, 5) : t;
+          });
+        document
+          .querySelectorAll("#topbarDate,#dashDate,#absDate")
+          .forEach((el) => {
+            if (el) el.textContent = d;
+          });
+      }
+      setInterval(updateClock, 1000);
+      updateClock();
+
+      // ===== GEO =====
+      function haversine(lat1, lon1, lat2, lon2) {
+        const R = 6371e3;
+        const f1 = (lat1 * Math.PI) / 180,
+          f2 = (lat2 * Math.PI) / 180;
+        const df = ((lat2 - lat1) * Math.PI) / 180,
+          dl = ((lon2 - lon1) * Math.PI) / 180;
+        const a =
+          Math.sin(df / 2) ** 2 +
+          Math.cos(f1) * Math.cos(f2) * Math.sin(dl / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      let gpsSimulated = false;
+
+      function toggleGpsSimulation() {
+        gpsSimulated = !gpsSimulated;
+        const btn = document.getElementById("btnGpsSimulate");
+        const btnAbs = document.getElementById("btnAbsGpsSimulate");
+        
+        if (gpsSimulated) {
+          const contentActive = "🔌 Simulasi GPS Aktif (Lokasi Sekolah)";
+          const styleActive = {
+            background: "rgba(39, 174, 96, 0.2)",
+            borderColor: "#27ae60",
+            color: "#2ecc71"
+          };
+          
+          [btn, btnAbs].forEach(b => {
+            if (b) {
+              b.innerHTML = contentActive;
+              b.style.background = styleActive.background;
+              b.style.borderColor = styleActive.borderColor;
+              b.style.color = styleActive.color;
+            }
+          });
+          
+          showToast("🔌 Simulasi GPS diaktifkan! Menggunakan koordinat sekolah untuk testing.", "success");
+          updateLocationDisplays(SCHOOL_LAT, SCHOOL_LNG, 0, true);
+        } else {
+          const contentInactive = "🔌 Aktifkan Simulasi GPS (Testing)";
+          const styleInactive = {
+            background: "rgba(255, 255, 255, 0.05)",
+            borderColor: "rgba(113, 187, 178, 0.4)",
+            color: "rgba(239, 233, 213, 0.7)"
+          };
+          
+          [btn, btnAbs].forEach(b => {
+            if (b) {
+              b.innerHTML = contentInactive;
+              b.style.background = styleInactive.background;
+              b.style.borderColor = styleInactive.borderColor;
+              b.style.color = styleInactive.color;
+            }
+          });
+          
+          showToast("🔌 Simulasi GPS dimatikan. Menggunakan GPS asli.", "info");
+          startGeo();
+        }
+      }
+
+      function updateLocationDisplays(lat, lng, dist, inArea) {
+        currentPos = { lat, lng };
+        ["latVal", "absLat"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = lat.toFixed(6);
+        });
+        ["lngVal", "absLng"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = lng.toFixed(6);
+        });
+        ["distVal", "absDist"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = dist.toFixed(0) + " m";
+        });
+        ["locText", "absLocText"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el)
+            el.textContent = inArea
+              ? "✅ Dalam area sekolah"
+              : `❌ Di luar area (${dist.toFixed(0)}m)`;
+        });
+        ["locDot", "absLocDot"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.style.background = inArea ? "#27ae60" : "#e74c3c";
+        });
+      }
+
+      function startGeo() {
+        if (!navigator.geolocation) {
+          showToast("❌ Browser Anda tidak mendukung GPS", "error");
+          document.getElementById("locText").textContent =
+            "❌ GPS Tidak Didukung";
+          return;
+        }
+
+        navigator.geolocation.watchPosition(
+          (pos) => {
+            if (gpsSimulated) return;
+            const { latitude: lat, longitude: lng } = pos.coords;
+            currentPos = { lat, lng };
+            const dist = haversine(lat, lng, SCHOOL_LAT, SCHOOL_LNG);
+            const inArea = dist <= MAX_RADIUS;
+
+            ["latVal", "absLat"].forEach((id) => {
+              const el = document.getElementById(id);
+              if (el) el.textContent = lat.toFixed(6);
+            });
+            ["lngVal", "absLng"].forEach((id) => {
+              const el = document.getElementById(id);
+              if (el) el.textContent = lng.toFixed(6);
+            });
+            ["distVal", "absDist"].forEach((id) => {
+              const el = document.getElementById(id);
+              if (el) el.textContent = dist.toFixed(0) + " m";
+            });
+            ["locText", "absLocText"].forEach((id) => {
+              const el = document.getElementById(id);
+              if (el)
+                el.textContent = inArea
+                  ? "✅ Dalam area sekolah"
+                  : `❌ Di luar area (${dist.toFixed(0)}m)`;
+            });
+            ["locDot", "absLocDot"].forEach((id) => {
+              const el = document.getElementById(id);
+              if (el) el.style.background = inArea ? "#27ae60" : "#e74c3c";
+            });
+          },
+          (err) => {
+            if (gpsSimulated) return;
+            console.error("GPS Error:", err);
+            let msg = "Gagal mengambil lokasi";
+            if (err.code === 1)
+              msg = "⚠️ Izin GPS ditolak. Mohon aktifkan lokasi di browser.";
+            else if (err.code === 2)
+              msg = "⚠️ Lokasi tidak ditemukan atau sinyal lemah.";
+
+            showToast(msg, "warn");
+            document.getElementById("locText").textContent = msg;
+            document.getElementById("locDot").style.background = "#e74c3c";
+          },
+          { enableHighAccuracy: true, maximumAge: 5000 },
+        );
+      }
+      startGeo();
+
+      // ===== CAMERA =====
+      function startCamera() {
+        const video = document.getElementById("cameraFeed"),
+          canvas = document.getElementById("photoCanvas");
+        if (!video) return;
+        canvas.style.display = "none";
+        video.style.display = "block";
+        navigator.mediaDevices
+          .getUserMedia({ video: { facingMode: "user" } })
+          .then((stream) => {
+            cameraStream = stream;
+            video.srcObject = stream;
+          })
+          .catch(() =>
+            showToast("⚠️ Kamera tidak tersedia (demo mode)", "warn"),
+          );
+      }
+
+      function capturePhoto() {
+        const video = document.getElementById("cameraFeed"),
+          canvas = document.getElementById("photoCanvas");
+        if (!video || !video.srcObject) {
+          showToast("⚠️ Kamera belum aktif", "warn");
+          return;
+        }
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext("2d").drawImage(video, 0, 0);
+        video.style.display = "none";
+        canvas.style.display = "block";
+        photoTaken = true;
+        document.getElementById("photoTaken").style.display = "block";
+        if (cameraStream) cameraStream.getTracks().forEach((t) => t.stop());
+        showToast("📸 Foto diambil!", "success");
+      }
+
+      // ===== ABSENSI MAPEL (NEW) =====
+      async function submitAbsensiMapel() {
+        const kode = document
+          .getElementById("kodeGuru")
+          .value.trim()
+          .toUpperCase();
+        const validasi = document.getElementById("kodeValidasi");
+        const btn = document.getElementById("absCheckin");
+
+        if (kode.length !== 6) {
+          showToast("⚠️ Kode harus 6 karakter", "warn");
+          return;
+        }
+        if (!currentPos) {
+          showToast("❌ Lokasi belum terdeteksi", "error");
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "⏳ Mengirim Absensi...";
+
+        try {
+          const token = sessionStorage.getItem("locura_token");
+          const res = await fetch("api/absensi/siswa.php", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({
+              kode: kode,
+              latitude: currentPos.lat,
+              longitude: currentPos.lng,
+            }),
+          });
+
+          const result = await res.json();
+
+          if (result.status === "success") {
+            validasi.style.display = "block";
+            validasi.style.color = "var(--teal-light)";
+            validasi.textContent = "✅ " + result.message;
+
+            showToast(result.message, "success");
+            document.getElementById("kodeGuru").value = "";
+
+            // REFRESH SEMUA DATA DASHBOARD & STATISTIK
+            await fetchAttendanceData();
+
+            setTimeout(() => {
+              validasi.style.display = "none";
+            }, 5000);
+          } else {
+            showToast("❌ " + result.message, "error");
+          }
+        } catch (e) {
+          console.error(e);
+          showToast("❌ Terjadi kesalahan koneksi", "error");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Konfirmasi Kehadiran";
+        }
+      }
+
+      function renderAbsenMapelList() {
+        const container = document.getElementById("absenMapelList");
+        if (!absenMapelList.length) {
+          container.innerHTML =
+            '<div style="font-size:13px;color:rgba(239,233,213,0.3);text-align:center;padding:12px">Belum ada absensi mapel hari ini</div>';
+          return;
+        }
+        container.innerHTML = absenMapelList
+          .map(
+            (a) => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(39,174,96,0.1);border:1px solid rgba(39,174,96,0.2);border-radius:10px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:16px">✅</span>
+        <div>
+          <div style="font-size:13px;color:var(--cream);font-weight:500">${a.mapel}</div>
+          <div style="font-size:11px;color:rgba(239,233,213,0.5);font-family:'Space Mono',monospace">Kode: ${a.kode}</div>
+        </div>
+      </div>
+      <div style="font-family:'Space Mono',monospace;font-size:12px;color:rgba(239,233,213,0.6)">${a.waktu}</div>
+    </div>`,
+          )
+          .join("");
+      }
+
+      function openAbsenModal(type) {
+        showPage("absensi");
+      }
+
+      // ===== LAPORAN MAPEL SISWA =====
+      const MAPEL_LIST = [
+        "Fisika",
+        "Kimia",
+        "Biologi",
+        "Matematika Minat",
+        "Sosiologi",
+        "Geografi",
+        "Sejarah",
+        "Ekonomi",
+        "Sastra Indonesia",
+        "Antropologi",
+        "Bahasa Jepang",
+        "Bahasa Mandarin",
+        "Sastra Inggris",
+        "Sastra Asing",
+        "PPKN",
+        "Agama",
+        "Bahasa Jawa",
+      ];
+
+      function renderLaporanMapelTable(mapelData) {
+        const tb = document.getElementById("laporanMapelTable");
+        if (!tb) return;
+
+        if (!mapelData || mapelData.length === 0) {
+          tb.innerHTML =
+            '<tr><td colspan="6" style="text-align:center;padding:20px;color:rgba(39,68,93,0.4)">Belum ada data kehadiran per mapel</td></tr>';
+          return;
+        }
+
+        tb.innerHTML = mapelData
+          .map((m) => {
+            const total = parseInt(m.total_sesi);
+            const hadir = parseInt(m.hadir);
+            const alpha = parseInt(m.alpha);
+            const izin = parseInt(m.izin);
+            const pct = total > 0 ? Math.round((hadir / total) * 100) : 0;
+            const lvl = pct >= 90 ? "high" : pct >= 75 ? "mid" : "low";
+
+            return `<tr>
+      <td><strong>${m.mapel_nama}</strong></td>
+      <td style="text-align:center">${total}</td>
+      <td style="text-align:center;color:var(--teal-dark);font-weight:600">${hadir}</td>
+      <td style="text-align:center;color:#e74c3c;font-weight:600">${alpha}</td>
+      <td style="text-align:center;color:#e67e22;font-weight:600">${izin}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="pct-bar" style="flex:1"><div class="pct-bar-fill ${lvl}" style="width:${pct}%"></div></div>
+          <span style="font-size:13px;font-weight:600;min-width:38px">${pct}%</span>
+        </div>
+      </td>
+    </tr>`;
+          })
+          .join("");
+      }
+
+      // ===== PAGES =====
+      function showPage(page) {
+        document
+          .querySelectorAll('[id^="page-"]')
+          .forEach((el) => (el.style.display = "none"));
+        document.getElementById("page-" + page).style.display = "flex";
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((el) => el.classList.remove("active"));
+        const pageNames = {
+          dashboard: "Dashboard",
+          absensi: "Absensi Mata Pelajaran",
+          rekap: "Rekap Absensi",
+          statistik: "Statistik",
+          izin: "Pengajuan Izin",
+          profil: "Profil Saya",
+        };
+        document.getElementById("pageTitle").textContent =
+          pageNames[page] || page;
+        document.getElementById("pageBreadcrumb").textContent =
+          `Beranda › ${pageNames[page]}`;
+        document.querySelectorAll(".nav-item").forEach((el) => {
+          if (
+            el.getAttribute("onclick") &&
+            el.getAttribute("onclick").includes(`'${page}'`)
+          )
+            el.classList.add("active");
+        });
+        closeSidebar();
+        if (page === "statistik") renderCalendar();
+        if (page === "izin") loadRiwayatIzin();
+      }
+
+      async function submitIzin(e) {
+        e.preventDefault();
+        const btn = e.target.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        btn.textContent = '⏳ Mengirim...';
+        
+        const data = {
+          jenis: document.getElementById('izinJenis').value,
+          tanggal_mulai: document.getElementById('izinTglMulai').value,
+          tanggal_selesai: document.getElementById('izinTglSelesai').value,
+          keterangan: document.getElementById('izinKeterangan').value,
+          lampiran_url: document.getElementById('izinLampiran').value
+        };
+        
+        try {
+          const token = sessionStorage.getItem('locura_token');
+          const res = await fetch('api/izin/index.php', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + token
+            },
+            body: JSON.stringify(data)
+          });
+          const result = await res.json();
+          if (result.status === 'success') {
+            showToast('✅ Pengajuan izin berhasil dikirim!', 'success');
+            e.target.reset();
+            loadRiwayatIzin();
+          } else {
+            showToast('❌ ' + result.message, 'error');
+          }
+        } catch (err) {
+          console.error(err);
+          showToast('❌ Gagal menghubungi server', 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Kirim Pengajuan';
+        }
+      }
+
+      async function loadRiwayatIzin() {
+        const tb = document.getElementById('riwayatIzinTable');
+        if (!tb) return;
+        
+        try {
+          const token = sessionStorage.getItem('locura_token');
+          const res = await fetch('api/izin/index.php', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          });
+          const result = await res.json();
+          
+          if (result.status === 'success' && result.data.length > 0) {
+            tb.innerHTML = result.data.map(i => {
+              let statusColor = '#f39c12';
+              if (i.status_verifikasi === 'disetujui') statusColor = '#27ae60';
+              if (i.status_verifikasi === 'ditolak') statusColor = '#c0392b';
+              
+              return `<tr>
+                <td style="text-transform: capitalize;"><strong>${i.jenis}</strong></td>
+                <td style="font-size: 12px;">${i.tanggal_mulai} s/d ${i.tanggal_selesai}</td>
+                <td style="font-size: 12px;">${i.keterangan || '-'}</td>
+                <td><span style="display:inline-block; padding: 2px 6px; border-radius: 4px; background: ${statusColor}1a; color: ${statusColor}; font-size: 11px; font-weight: 600; text-transform: capitalize;">${i.status_verifikasi}</span></td>
+              </tr>`;
+            }).join('');
+          } else {
+            tb.innerHTML = `<tr><td colspan="4" style="text-align: center; padding: 16px; color: rgba(39,68,93,0.5);">Belum ada riwayat pengajuan</td></tr>`;
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      function openSidebar() {
+        document.getElementById("sidebar").classList.add("open");
+        document.getElementById("sidebarOverlay").classList.add("open");
+      }
+      function closeSidebar() {
+        document.getElementById("sidebar").classList.remove("open");
+        document.getElementById("sidebarOverlay").classList.remove("open");
+      }
+      function showToast(msg, type = "info") {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.className = `toast show ${type}`;
+        setTimeout(() => t.classList.remove("show"), 3000);
+      }
+      function doLogout() {
+        sessionStorage.removeItem("locura_role");
+        window.location.href = "index.html";
+      }
+
+      function renderCalendar(rekap = []) {
+        const cal = document.getElementById("attCalendar");
+        if (!cal) return;
+
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = now.getMonth();
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        const days = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+        
+        // Build statuses from rekap
+        const statuses = {};
+        rekap.forEach(row => {
+          const d = new Date(row.tanggal);
+          if (d.getMonth() === month && d.getFullYear() === year) {
+            statuses[d.getDate()] = row.status;
+          }
+        });
+
+        let html = days
+          .map((d) => `<div class="att-cal-header">${d}</div>`)
+          .join("");
+
+        // Empty slots before first day
+        for (let i = 0; i < firstDay; i++)
+          html += `<div class="att-cal-day empty"></div>`;
+
+        const today = now.getDate();
+        
+        for (let d = 1; d <= daysInMonth; d++) {
+          const isToday = d === today ? "today" : "";
+          const status = statuses[d] || "";
+          html += `<div class="att-cal-day ${isToday} ${status}">${d}</div>`;
+        }
+        cal.innerHTML = html;
+      }
+
+async function uploadProfilePic(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+      const base64 = e.target.result;
+      const token = sessionStorage.getItem('locura_token');
+      
+      try {
+        const res = await fetch('api/users/profile.php?action=update', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({ foto: base64 })
+        });
+        const result = await res.json();
+        
+        if (result.status === 'success') {
+          // Update UI
+          const avatarEl = document.getElementById('profileAvatar');
+          if (avatarEl) avatarEl.innerHTML = `<img src="${base64}" style="width:100%;height:100%;object-fit:cover;">`;
+          const sidebarAvEl = document.getElementById('sidebarAvatar');
+          if (sidebarAvEl) sidebarAvEl.innerHTML = `<img src="${base64}" style="width:100%;height:100%;object-fit:cover;">`;
+          
+          showToast('✅ Foto profil diperbarui di database!', 'success');
+        } else {
+          showToast('❌ Gagal memperbarui foto: ' + result.message, 'error');
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('❌ Gagal menghubungi server', 'error');
+      }
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+async function savePhoneNumber(val) {
+  const token = sessionStorage.getItem('locura_token');
+  try {
+    const res = await fetch('api/users/profile.php?action=update', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + token
+      },
+      body: JSON.stringify({ no_hp: val })
+    });
+    const result = await res.json();
+    
+    if (result.status === 'success') {
+      showToast('✅ Nomor telepon disimpan di database!', 'success');
+    } else {
+      showToast('❌ Gagal menyimpan nomor: ' + result.message, 'error');
+    }
+  } catch (err) {
+    console.error(err);
+    showToast('❌ Gagal menghubungi server', 'error');
+  }
+}
+
+      // ===== LOAD USER DATA =====
+      async function loadUserData() {
+        const token = sessionStorage.getItem('locura_token');
+        if (!token) return;
+        
+        try {
+          const res = await fetch('api/users/profile.php', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          });
+          const result = await res.json();
+          
+          if (result.status === 'success') {
+            const user = result.data;
+            const name = user.nama_lengkap || user.username || 'Siswa';
+            const kelas = user.kelas_nama || '—';
+            const nis = user.nis || '—';
+            const wali = '—'; // Default or fetch if available
+            
+            // Update Sidebar
+            const sName = document.getElementById("sidebarName");
+            if (sName) sName.textContent = name;
+            const sClass = document.getElementById("sidebarClass");
+            if (sClass) sClass.textContent = `${kelas} · NIS: ${nis}`;
+            
+            // Update Profile Page
+            const pName = document.getElementById("profileName");
+            if (pName) pName.textContent = name;
+            const pRole = document.getElementById("profileRole");
+            if (pRole) pRole.textContent = `Siswa · ${kelas}`;
+            const pNIS = document.getElementById("profileNIS");
+            if (pNIS) pNIS.textContent = nis;
+            const pClass = document.getElementById("profileClass");
+            if (pClass) pClass.textContent = kelas;
+            const pWali = document.getElementById("profileWali");
+            if (pWali) pWali.textContent = wali;
+
+            // Update Rekap Page Subtitle
+            const rSub = document.getElementById("rekapUserSub");
+            if (rSub) rSub.textContent = `${name} · ${kelas}`;
+            
+            // Load Profile Pic
+            if (user.foto) {
+              const avatarEl = document.getElementById('profileAvatar');
+              if (avatarEl) avatarEl.innerHTML = `<img src="${user.foto}" style="width:100%;height:100%;object-fit:cover;">`;
+              const sidebarAvEl = document.getElementById('sidebarAvatar');
+              if (sidebarAvEl) sidebarAvEl.innerHTML = `<img src="${user.foto}" style="width:100%;height:100%;object-fit:cover;">`;
+            }
+
+            // Load Phone Number
+            const phoneEl = document.getElementById('profilePhone');
+            if (phoneEl && user.no_hp) {
+              phoneEl.value = user.no_hp;
+            }
+          }
+        } catch (e) { console.error("Gagal memuat profil dari server:", e); }
+      }
+
+      // ===== FETCH REAL ATTENDANCE DATA =====
+      async function fetchAttendanceData() {
+        try {
+          const token = sessionStorage.getItem("locura_token");
+          if (!token) return;
+
+          // Ambil rekap bulan ini
+          const res = await fetch("api/absensi/siswa.php", {
+            headers: { Authorization: "Bearer " + token },
+          });
+          const result = await res.json();
+
+          if (result.status === "success") {
+            const data = result.data;
+            updateSummary(data.summary);
+            renderRekapTable(data.rekap);
+            updateCharts(data.summary);
+            renderLaporanMapelTable(data.absensi_mapel);
+            renderCalendar(data.rekap);
+          }
+        } catch (e) {
+          console.error("Gagal mengambil data absensi:", e);
+        }
+      }
+
+      function updateSummary(summary) {
+        document.getElementById("summaryHadir").textContent =
+          summary.hadir || 0;
+        document.getElementById("summaryTelat").textContent =
+          summary.terlambat || 0;
+        document.getElementById("summaryIzin").textContent =
+          (summary.izin || 0) + (summary.sakit || 0);
+        document.getElementById("summaryAlpha").textContent =
+          summary.alpha || 0;
+      }
+
+      function renderRekapTable(rekap) {
+        // Target multiple tables if they exist
+        const targets = ["rekapTable", "rekapFullTable"];
+
+        targets.forEach((targetId) => {
+          const tb = document.getElementById(targetId);
+          if (!tb) return;
+
+          if (!rekap || rekap.length === 0) {
+            tb.innerHTML = `<tr><td colspan="${targetId === "rekapFullTable" ? 7 : 5}" style="text-align:center;padding:40px;color:rgba(39,68,93,0.4)">Belum ada data absensi bulan ini</td></tr>`;
+            return;
+          }
+
+          tb.innerHTML = rekap
+            .map((row, index) => {
+              const dObj = new Date(row.tanggal);
+              const date = dObj.toLocaleDateString("id-ID", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              });
+              const dayName = dObj.toLocaleDateString("id-ID", {
+                weekday: "long",
+              });
+              const badgeClass = row.status;
+              const badgeText =
+                {
+                  hadir: "✅ Hadir",
+                  terlambat: "⏰ Terlambat",
+                  izin: "📝 Izin",
+                  sakit: "🤒 Sakit",
+                  alpha: "❌ Alpha",
+                }[row.status] || row.status;
+
+              if (targetId === "rekapFullTable") {
+                return `<tr>
+          <td style="color:rgba(39,68,93,0.5)">${rekap.length - index}</td>
+          <td>${date}</td>
+          <td>${dayName}</td>
+          <td style="font-family:'Space Mono',monospace;font-size:13px">${row.jam_masuk || "—"}</td>
+          <td style="font-family:'Space Mono',monospace;font-size:13px">${row.jam_pulang || "—"}</td>
+          <td><span class="badge ${badgeClass}">${badgeText}</span></td>
+          <td style="font-size:12px;color:rgba(39,68,93,0.6)">${row.keterangan || (row.status === "hadir" ? "Tepat waktu" : "—")}</td>
+        </tr>`;
+              } else {
+                return `<tr>
+          <td style="color:rgba(39,68,93,0.5)">${rekap.length - index}</td>
+          <td>${date}</td>
+          <td style="font-family:'Space Mono',monospace;font-size:13px">${row.mapel_nama || "Absen Harian"}</td>
+          <td style="font-family:'Space Mono',monospace;font-size:13px">${row.jam_masuk || "—"}</td>
+          <td><span class="badge ${badgeClass}">${badgeText}</span></td>
+        </tr>`;
+              }
+            })
+            .join("");
+        });
+      }
+
+      function updateCharts(summary) {
+        const total = Object.values(summary).reduce((a, b) => a + b, 0);
+        const hadirCount = (summary.hadir || 0) + (summary.terlambat || 0);
+        const hadirPct = total > 0 ? Math.round((hadirCount / total) * 100) : 0;
+
+        // Update Dashboard Pie
+        const pie = document.querySelector(".att-pie");
+        if (pie)
+          pie.style.background = `conic-gradient(var(--teal-dark) 0% ${hadirPct}%, rgba(113,187,178,0.15) ${hadirPct}% 100%)`;
+
+        const pctText = document.querySelector(".att-pct");
+        if (pctText) pctText.textContent = hadirPct + "%";
+
+        // Update Statistics Page Cards
+        const setStat = (idPrefix, count, tot) => {
+          const pVal = tot > 0 ? Math.round((count / tot) * 100) : 0;
+          const h = document.getElementById(idPrefix + "Hadir");
+          const p = document.getElementById(idPrefix + "Pct");
+          const b = document.getElementById(idPrefix + "Bar");
+          if (h) h.textContent = count;
+          if (p) p.textContent = pVal + "%";
+          if (b) b.style.width = pVal + "%";
+
+          // Update juga versi dashboard (pct7, bar7, dsb)
+          const dp = document.getElementById(
+            "pct" + idPrefix.replace("stat", ""),
+          );
+          const db = document.getElementById(
+            "bar" + idPrefix.replace("stat", ""),
+          );
+          const dpAll =
+            idPrefix === "statSem" ? document.getElementById("pctAll") : null;
+          const dbAll =
+            idPrefix === "statSem" ? document.getElementById("barAll") : null;
+
+          if (dp) dp.textContent = pVal + "%";
+          if (db) db.style.width = pVal + "%";
+          if (dpAll) dpAll.textContent = pVal + "%";
+          if (dbAll) dbAll.style.width = pVal + "%";
+        };
+
+        setStat("stat7", hadirCount, total);
+        setStat("stat30", hadirCount, total);
+        setStat("statSem", hadirCount, total);
+      }
+
+      // ===== SCANNER LOGIC =====
+      let html5QrCode = null;
+      function toggleScanner() {
+        const reader = document.getElementById("reader");
+        if (reader.style.display === "none") {
+          reader.style.display = "block";
+          startScanner();
+        } else {
+          stopScanner();
+          reader.style.display = "none";
+        }
+      }
+
+      function startScanner() {
+        html5QrCode = new Html5Qrcode("reader");
+        const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+
+        html5QrCode
+          .start(
+            { facingMode: "environment" },
+            config,
+            (decodedText) => {
+              // Jika scan berhasil
+              document.getElementById("kodeGuru").value = decodedText
+                .substring(0, 6)
+                .toUpperCase();
+              showToast(
+                "✅ Barcode terbaca: " + decodedText.substring(0, 6),
+                "success",
+              );
+              stopScanner();
+              document.getElementById("reader").style.display = "none";
+            },
+            (errorMessage) => {
+              /* scan gagal (mencari) */
+            },
+          )
+          .catch((err) => {
+            console.error("Gagal memulai scanner:", err);
+            showToast("⚠️ Gagal mengakses kamera untuk scan", "warn");
+          });
+      }
+
+      function stopScanner() {
+        if (html5QrCode) {
+          html5QrCode
+            .stop()
+            .then(() => {
+              console.log("Scanner stopped");
+            })
+            .catch((err) => console.error("Error stopping scanner", err));
+        }
+      }
+
+      function toggleNotifDropdown() {
+        const dd = document.getElementById('notifDropdown');
+        if (!dd) return;
+        const isOpen = dd.style.display === 'block';
+        dd.style.display = isOpen ? 'none' : 'block';
+      }
+
+      function clearNotif() {
+        document.querySelectorAll('.notif-item.unread').forEach(el => el.classList.remove('unread'));
+        const dot = document.querySelector('.notif-dot');
+        if (dot) dot.style.display = 'none';
+        showToast('✅ Semua notifikasi telah dibaca', 'success');
+      }
+
+      // Close dropdown when clicking outside
+      document.addEventListener('click', function(e) {
+        const container = document.querySelector('.notif-container');
+        const dd = document.getElementById('notifDropdown');
+        if (container && !container.contains(e.target) && dd) {
+          dd.style.display = 'none';
+        }
+      });
+
+      async function loadMapelDropdown() {
+        const select = document.getElementById("siswaMapelSelect");
+        if (!select) return;
+        
+        try {
+          const token = sessionStorage.getItem("locura_token");
+          const res = await fetch("api/settings/master.php?type=mapel", {
+            headers: { Authorization: "Bearer " + token },
+          });
+          const result = await res.json();
+          if (result.status === "success" && Array.isArray(result.data)) {
+            let html = '<option value="" style="background: #27445d">— Pilih Mapel —</option>';
+            result.data.forEach(m => {
+              html += `<option value="${m.nama}" style="background: #27445d">${m.nama}</option>`;
+            });
+            select.innerHTML = html;
+          }
+        } catch (e) {
+          console.error("Gagal memuat daftar mapel:", e);
+        }
+      }
+
+      // INIT
+      (async () => {
+        await loadSettings();
+        loadUserData();
+        loadMapelDropdown();
+        fetchAttendanceData();
+        renderCalendar();
+      })();
+    </script>
+  </body>
+</html>
